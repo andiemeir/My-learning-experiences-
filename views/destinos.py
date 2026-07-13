@@ -3,49 +3,120 @@ import os
 import tkinter as tk
 from tkinter import messagebox
 
+import theme
+
 
 class Destinos(tk.Frame):
     def __init__(self, parent, controller):
-        super().__init__(parent)
+        super().__init__(parent, bg=theme.COR_FUNDO)
         self.controller = controller
         pasta_projeto = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        self.ficheiro = os.path.join(pasta_projeto, "destinos.json")
+        self.ficheiro = os.path.join(pasta_projeto, theme.FICHEIRO_DESTINOS)
 
-        titulo = tk.Label(self, text="Gestao de Destinos", font=("Arial", 18, "bold"))
-        titulo.pack(pady=15)
+        tk.Label(
+            self,
+            text="Gestão de Destinos",
+            font=theme.FONTE_TITULO,
+            fg=theme.COR_TITULO,
+            bg=theme.COR_FUNDO,
+        ).pack(pady=(25, 15))
 
-        formulario = tk.Frame(self)
-        formulario.pack(pady=10)
-
-        tk.Label(formulario, text="Destino").grid(row=0, column=0, padx=5, pady=5, sticky="e")
-        self.entry_destino = tk.Entry(formulario, width=35)
-        self.entry_destino.grid(row=0, column=1, padx=5, pady=5)
-
-        tk.Label(formulario, text="Pais").grid(row=1, column=0, padx=5, pady=5, sticky="e")
-        self.entry_pais = tk.Entry(formulario, width=35)
-        self.entry_pais.grid(row=1, column=1, padx=5, pady=5)
-
-        tk.Label(formulario, text="Preco (EUR)").grid(row=2, column=0, padx=5, pady=5, sticky="e")
-        self.entry_preco = tk.Entry(formulario, width=35)
-        self.entry_preco.grid(row=2, column=1, padx=5, pady=5)
-
-        botoes = tk.Frame(self)
-        botoes.pack(pady=10)
-
-        tk.Button(botoes, text="Guardar", width=15, command=self.guardar_destino).grid(
-            row=0, column=0, padx=5
+        cartao = tk.Frame(
+            self,
+            bg=theme.COR_CARTAO,
+            highlightbackground=theme.COR_BORDA,
+            highlightthickness=1,
+            padx=25,
+            pady=18,
         )
-        tk.Button(
+        cartao.pack()
+
+        self.entry_destino = self._adicionar_campo(cartao, 0, "Destino")
+        self.entry_pais = self._adicionar_campo(cartao, 1, "País")
+        self.entry_preco = self._adicionar_campo(cartao, 2, "Preço (EUR)")
+
+        botoes = tk.Frame(cartao, bg=theme.COR_CARTAO)
+        botoes.grid(row=3, column=0, columnspan=2, pady=(15, 0))
+
+        self._criar_botao(
             botoes,
-            text="Voltar",
-            width=15,
-            command=lambda: controller.mostrar("inicio"),
+            "Guardar",
+            theme.COR_SUCESSO,
+            theme.COR_SUCESSO_ATIVA,
+            self.guardar_destino,
+        ).grid(row=0, column=0, padx=5)
+
+        self._criar_botao(
+            botoes,
+            "Voltar ao início",
+            theme.COR_SECUNDARIA,
+            theme.COR_SECUNDARIA_ATIVA,
+            lambda: controller.mostrar("inicio"),
         ).grid(row=0, column=1, padx=5)
 
-        self.lista_destinos = tk.Listbox(self, width=65, height=10)
-        self.lista_destinos.pack(pady=15)
+        tk.Label(
+            self,
+            text="Destinos registados",
+            font=theme.FONTE_BOTAO,
+            fg=theme.COR_TITULO,
+            bg=theme.COR_FUNDO,
+        ).pack(pady=(20, 8))
+
+        self.lista_destinos = tk.Listbox(
+            self,
+            width=72,
+            height=10,
+            font=theme.FONTE_LISTA,
+            fg=theme.COR_TEXTO,
+            bg=theme.COR_CARTAO,
+            selectbackground=theme.COR_SELECAO,
+            selectforeground="white",
+            highlightbackground=theme.COR_BORDA,
+            highlightthickness=1,
+            relief="flat",
+        )
+        self.lista_destinos.pack(pady=(0, 20))
 
         self.atualizar_lista()
+
+    def _adicionar_campo(self, parent, linha, texto):
+        tk.Label(
+            parent,
+            text=texto,
+            font=theme.FONTE_NORMAL,
+            fg=theme.COR_TEXTO,
+            bg=theme.COR_CARTAO,
+        ).grid(row=linha, column=0, padx=8, pady=6, sticky="e")
+        entrada = tk.Entry(
+            parent,
+            width=38,
+            font=theme.FONTE_NORMAL,
+            fg=theme.COR_TEXTO,
+            bg="white",
+            highlightbackground=theme.COR_BORDA,
+            highlightcolor=theme.COR_PRIMARIA,
+            highlightthickness=1,
+            relief="flat",
+        )
+        entrada.grid(row=linha, column=1, padx=8, pady=6, ipady=4)
+        return entrada
+
+    def _criar_botao(self, parent, texto, cor, cor_ativa, comando):
+        return tk.Button(
+            parent,
+            text=texto,
+            width=16,
+            font=theme.FONTE_BOTAO,
+            fg="white",
+            bg=cor,
+            activeforeground="white",
+            activebackground=cor_ativa,
+            relief="flat",
+            bd=0,
+            pady=7,
+            cursor="hand2",
+            command=comando,
+        )
 
     def carregar_destinos(self):
         if not os.path.exists(self.ficheiro):
@@ -73,7 +144,7 @@ class Destinos(tk.Frame):
         try:
             preco_numero = float(preco.replace(",", "."))
         except ValueError:
-            messagebox.showwarning("Preco invalido", "Introduza um preco valido.")
+            messagebox.showwarning("Preço inválido", "Introduza um preço válido.")
             return
 
         novo_destino = {

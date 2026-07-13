@@ -1,5 +1,6 @@
 import tkinter as tk
 
+import theme
 from views.destinos import Destinos
 from views.inicio import Inicio
 from views.reservas import Reservas
@@ -9,15 +10,16 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
 
-        self.title("Agencia de Viagens")
-        self.geometry("600x450")
+        self.title(theme.TITULO_APLICACAO)
+        self.geometry(f"{theme.LARGURA_JANELA}x{theme.ALTURA_JANELA}")
         self.resizable(False, False)
+        self.configure(bg=theme.COR_FUNDO)
         self.lift()
         self.attributes("-topmost", True)
         self.after(500, lambda: self.attributes("-topmost", False))
         self.focus_force()
 
-        container = tk.Frame(self)
+        container = tk.Frame(self, bg=theme.COR_FUNDO)
         container.pack(fill="both", expand=True)
         container.grid_rowconfigure(0, weight=1)
         container.grid_columnconfigure(0, weight=1)
