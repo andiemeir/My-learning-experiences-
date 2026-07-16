@@ -36,6 +36,14 @@ class Inicio(tk.Frame):
 
         self._criar_botao(
             cartao,
+            "Gestão de Clientes",
+            theme.COR_AVISO,
+            theme.COR_AVISO_ATIVA,
+            lambda: controller.mostrar("clientes"),
+        ).pack(pady=8)
+
+        self._criar_botao(
+            cartao,
             "Gestão de Destinos",
             theme.COR_PRIMARIA,
             theme.COR_PRIMARIA_ATIVA,

@@ -55,4 +55,5 @@ FONTE_LISTA = ("Arial", 10)
 # =====================================================
 
 FICHEIRO_DESTINOS = "destinos.json"
+FICHEIRO_CLIENTES = "clientes.json"
 FICHEIRO_RESERVAS = "reservas.json"

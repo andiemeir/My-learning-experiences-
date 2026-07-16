@@ -1,6 +1,7 @@
 import tkinter as tk
 
 import theme
+from views.clientes import Clientes
 from views.destinos import Destinos
 from views.inicio import Inicio
 from views.reservas import Reservas
@@ -28,6 +29,7 @@ class App(tk.Tk):
 
         paginas = {
             "inicio": Inicio,
+            "clientes": Clientes,
             "destinos": Destinos,
             "reservas": Reservas,
         }
