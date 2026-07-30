@@ -1,1 +1,43 @@
-Agencia
+# Despensa e Stock de Alimentos
+
+Aplicação didática em Python com interface Tkinter e base de dados MySQL.
+
+## Funcionalidades
+
+- Criar, listar, atualizar e eliminar produtos.
+- Organizar produtos por famílias.
+- Registar entradas e consumos de stock.
+- Impedir consumos superiores ao stock disponível.
+- Destacar produtos com stock baixo.
+- Gerar automaticamente a lista de compras.
+- Guardar o histórico de movimentos.
+
+## Preparação
+
+1. Iniciar Apache e MySQL no XAMPP.
+2. Abrir o phpMyAdmin.
+3. Importar um dos ficheiros SQL:
+   - `despensa.sql`: estrutura vazia com as famílias iniciais.
+   - `despensa_github.sql`: estrutura e dados de demonstração.
+4. Instalar a dependência:
+
+   ```text
+   pip install -r requirements.txt
+   ```
+
+5. Executar `main.py` no PyCharm.
+
+## Estrutura
+
+- `main.py`: interface e controlos da aplicação.
+- `database.py`: ligação ao MySQL.
+- `familia_repository.py`: operações das famílias.
+- `produto_repository.py`: produtos, stock e lista de compras.
+- `despensa.sql`: base de dados, tabelas, vista e dados iniciais.
+- `despensa_github.sql`: cópia da estrutura com os dados de demonstração.
+
+## Publicação no GitHub
+
+O ficheiro `.gitignore` exclui o ambiente virtual, as configurações locais
+do PyCharm e ficheiros temporários. Não devem ser publicados dados pessoais,
+fotografias de faturas ou palavras-passe reais.
