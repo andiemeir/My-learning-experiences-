@@ -1,5 +1,6 @@
 import tkinter as tk
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from tkinter import messagebox, ttk
 
 from database import criar_ligacao
@@ -17,6 +18,20 @@ from produto_repository import (
     listar_produtos,
     registar_movimento,
 )
+from importador_receitas import importar_receitas
+from receita_repository import (
+    associar_ingrediente,
+    contar_receitas,
+    listar_ingredientes_receita,
+    listar_receitas,
+    obter_receita,
+    preparar_tabelas_receitas,
+)
+
+
+PASTA_DADOS = Path(__file__).resolve().parent / "dados"
+FICHEIRO_RECEITAS = PASTA_DADOS / "receitas.csv"
+FICHEIRO_INGREDIENTES = PASTA_DADOS / "ingredientes.csv"
 
 
 class DespensaApp:
@@ -24,53 +39,146 @@ class DespensaApp:
         self.janela = janela
         self.produto_id = None
         self.familia_id = None
+        self.receita_id = None
+        self.ingrediente_receita_id = None
+        self.produtos_associacao = []
         self.familias = []
 
         janela.title("Despensa e Stock de Alimentos")
-        janela.geometry("980x680")
-        janela.minsize(850, 600)
-        janela.configure(bg="#eef4ef")
+        janela.geometry("1180x760")
+        janela.minsize(960, 650)
+        janela.configure(bg="#f4f7f5")
 
         self._configurar_estilo()
         self._criar_cabecalho()
 
         self.separadores = ttk.Notebook(janela)
-        self.separadores.pack(fill="both", expand=True, padx=20, pady=(0, 20))
+        self.separadores.pack(fill="both", expand=True, padx=24, pady=(0, 24))
 
         self.pagina_despensa = ttk.Frame(self.separadores, padding=16)
         self.pagina_familias = ttk.Frame(self.separadores, padding=16)
         self.pagina_compras = ttk.Frame(self.separadores, padding=16)
+        self.pagina_receitas = ttk.Frame(self.separadores, padding=16)
         self.separadores.add(self.pagina_despensa, text="  Despensa  ")
         self.separadores.add(self.pagina_familias, text="  Famílias  ")
         self.separadores.add(self.pagina_compras, text="  Lista de compras  ")
+        self.separadores.add(self.pagina_receitas, text="  Receitas  ")
 
         self._criar_despensa()
         self._criar_familias()
         self._criar_compras()
+        self._criar_receitas()
         self.atualizar_tudo()
 
     def _configurar_estilo(self):
         estilo = ttk.Style()
-        if "vista" in estilo.theme_names():
-            estilo.theme_use("vista")
+        estilo.theme_use("clam")
+        fundo = "#f4f7f5"
+        branco = "#ffffff"
+        verde = "#2f6b4f"
+        verde_escuro = "#214d37"
+        verde_claro = "#e7f0ea"
+        contorno = "#d6e0d9"
+        texto = "#26352d"
+
+        estilo.configure("TFrame", background=fundo)
+        estilo.configure("TLabel", background=fundo, foreground=texto)
         estilo.configure(
             "Cabecalho.TLabel",
-            font=("Segoe UI", 22, "bold"),
-            background="#eef4ef",
-            foreground="#234b36",
+            font=("Segoe UI", 24, "bold"),
+            background=fundo,
+            foreground=verde_escuro,
         )
         estilo.configure(
             "Apoio.TLabel",
             font=("Segoe UI", 10),
-            background="#eef4ef",
-            foreground="#617268",
+            background=fundo,
+            foreground="#64736a",
         )
-        estilo.configure("Treeview", rowheight=29, font=("Segoe UI", 10))
-        estilo.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"))
-        estilo.configure("Acao.TButton", padding=(14, 7))
+        estilo.configure(
+            "TLabelframe",
+            background=fundo,
+            bordercolor=contorno,
+            relief="solid",
+            borderwidth=1,
+        )
+        estilo.configure(
+            "TLabelframe.Label",
+            background=fundo,
+            foreground=verde_escuro,
+            font=("Segoe UI", 10, "bold"),
+        )
+        estilo.configure(
+            "TNotebook",
+            background=fundo,
+            borderwidth=0,
+        )
+        estilo.configure(
+            "TNotebook.Tab",
+            background="#e7ece9",
+            foreground="#526159",
+            font=("Segoe UI", 10, "bold"),
+            padding=(18, 10),
+        )
+        estilo.map(
+            "TNotebook.Tab",
+            background=[("selected", branco), ("active", verde_claro)],
+            foreground=[("selected", verde_escuro), ("active", verde_escuro)],
+        )
+        estilo.configure(
+            "Treeview",
+            background=branco,
+            fieldbackground=branco,
+            foreground=texto,
+            rowheight=32,
+            font=("Segoe UI", 10),
+            bordercolor=contorno,
+            borderwidth=1,
+        )
+        estilo.map(
+            "Treeview",
+            background=[("selected", verde)],
+            foreground=[("selected", branco)],
+        )
+        estilo.configure(
+            "Treeview.Heading",
+            background=verde_claro,
+            foreground=verde_escuro,
+            font=("Segoe UI", 10, "bold"),
+            padding=(8, 9),
+            relief="flat",
+        )
+        estilo.map("Treeview.Heading", background=[("active", "#dce9e0")])
+        estilo.configure("TEntry", padding=6, fieldbackground=branco)
+        estilo.configure("TCombobox", padding=5, fieldbackground=branco)
+        estilo.configure(
+            "TButton",
+            background="#e4ebe6",
+            foreground=verde_escuro,
+            font=("Segoe UI", 10),
+            padding=(13, 7),
+            borderwidth=0,
+        )
+        estilo.map(
+            "TButton",
+            background=[("active", "#d6e2da"), ("pressed", "#c9d9ce")],
+        )
+        estilo.configure(
+            "Acao.TButton",
+            background=verde,
+            foreground=branco,
+            font=("Segoe UI", 10, "bold"),
+            padding=(14, 8),
+            borderwidth=0,
+        )
+        estilo.map(
+            "Acao.TButton",
+            background=[("active", "#285e45"), ("pressed", verde_escuro)],
+            foreground=[("disabled", "#d9e2dc")],
+        )
 
     def _criar_cabecalho(self):
-        cabecalho = ttk.Frame(self.janela, padding=(22, 17, 22, 13))
+        cabecalho = ttk.Frame(self.janela, padding=(26, 20, 26, 15))
         cabecalho.pack(fill="x")
         ttk.Label(
             cabecalho,
@@ -79,7 +187,7 @@ class DespensaApp:
         ).pack(anchor="w")
         ttk.Label(
             cabecalho,
-            text="Gestão de produtos, famílias e lista automática de compras",
+            text="Gestão de produtos, famílias, compras e receitas",
             style="Apoio.TLabel",
         ).pack(anchor="w")
 
@@ -332,10 +440,372 @@ class DespensaApp:
             )
         self.tabela_compras.pack(fill="both", expand=True)
 
+    def _criar_receitas(self):
+        topo = ttk.Frame(self.pagina_receitas)
+        topo.pack(fill="x", pady=(0, 10))
+        ttk.Label(topo, text="Pesquisar").pack(side="left")
+        self.entry_pesquisa_receita = ttk.Entry(topo, width=35)
+        self.entry_pesquisa_receita.pack(side="left", padx=8)
+        self.entry_pesquisa_receita.bind(
+            "<Return>",
+            lambda _evento: self.atualizar_receitas(),
+        )
+        self._botao(
+            topo,
+            "Pesquisar",
+            self.atualizar_receitas,
+            True,
+        ).pack(side="left")
+        self._botao(
+            topo,
+            "Limpar pesquisa",
+            self.limpar_pesquisa_receita,
+        ).pack(side="left", padx=8)
+        self._botao(
+            topo,
+            "Reimportar CSV",
+            self.reimportar_receitas,
+        ).pack(side="right")
+
+        self.label_estado_receitas = ttk.Label(
+            self.pagina_receitas,
+            text="",
+        )
+        self.label_estado_receitas.pack(fill="x", pady=(0, 8))
+
+        painel = ttk.Panedwindow(self.pagina_receitas, orient=tk.VERTICAL)
+        painel.pack(fill="both", expand=True)
+
+        quadro_lista = ttk.Frame(painel)
+        quadro_detalhes = ttk.Frame(painel)
+        painel.add(quadro_lista, weight=2)
+        painel.add(quadro_detalhes, weight=3)
+
+        colunas = (
+            "id",
+            "nome",
+            "categoria",
+            "preparacao",
+            "cozedura",
+            "serve",
+            "ingredientes",
+            "despensa",
+        )
+        self.tabela_receitas = ttk.Treeview(
+            quadro_lista,
+            columns=colunas,
+            show="headings",
+            selectmode="browse",
+            height=9,
+        )
+        configuracao = (
+            ("id", "ID", 45, "e", False),
+            ("nome", "Receita", 260, "w", True),
+            ("categoria", "Categoria", 110, "w", True),
+            ("preparacao", "Preparação", 90, "center", False),
+            ("cozedura", "Cozedura", 90, "center", False),
+            ("serve", "Serve", 60, "center", False),
+            ("ingredientes", "Ingredientes", 85, "e", False),
+            ("despensa", "Associados", 85, "e", False),
+        )
+        for nome, titulo, largura, ancora, esticar in configuracao:
+            self.tabela_receitas.heading(nome, text=titulo)
+            self.tabela_receitas.column(
+                nome,
+                width=largura,
+                anchor=ancora,
+                stretch=esticar,
+            )
+        self.tabela_receitas.pack(fill="both", expand=True)
+        self.tabela_receitas.bind(
+            "<<TreeviewSelect>>",
+            self.selecionar_receita,
+        )
+
+        self.label_receita = ttk.Label(
+            quadro_detalhes,
+            text="Selecione uma receita",
+            font=("Segoe UI", 12, "bold"),
+        )
+        self.label_receita.pack(anchor="w", pady=(8, 6))
+
+        detalhes = ttk.Panedwindow(quadro_detalhes, orient=tk.HORIZONTAL)
+        detalhes.pack(fill="both", expand=True)
+        quadro_instrucoes = ttk.LabelFrame(
+            detalhes,
+            text="Instruções",
+            padding=8,
+        )
+        quadro_ingredientes = ttk.LabelFrame(
+            detalhes,
+            text="Ingredientes",
+            padding=8,
+        )
+        detalhes.add(quadro_instrucoes, weight=1)
+        detalhes.add(quadro_ingredientes, weight=1)
+
+        self.texto_instrucoes = tk.Text(
+            quadro_instrucoes,
+            wrap="word",
+            height=12,
+            font=("Segoe UI", 10),
+            background="#ffffff",
+            foreground="#26352d",
+            relief="solid",
+            borderwidth=1,
+            highlightthickness=0,
+            padx=10,
+            pady=9,
+        )
+        self.texto_instrucoes.pack(fill="both", expand=True)
+        self.texto_instrucoes.configure(state="disabled")
+
+        colunas_ingredientes = (
+            "nome",
+            "quantidade",
+            "unidade",
+            "estado",
+        )
+        self.tabela_ingredientes = ttk.Treeview(
+            quadro_ingredientes,
+            columns=colunas_ingredientes,
+            show="headings",
+        )
+        for nome, titulo, largura, ancora in (
+            ("nome", "Ingrediente", 210, "w"),
+            ("quantidade", "Qtd.", 65, "center"),
+            ("unidade", "Unidade", 95, "w"),
+            ("estado", "Associação", 100, "center"),
+        ):
+            self.tabela_ingredientes.heading(nome, text=titulo)
+            self.tabela_ingredientes.column(
+                nome,
+                width=largura,
+                anchor=ancora,
+            )
+        self.tabela_ingredientes.tag_configure(
+            "associado",
+            foreground="#27613d",
+        )
+        self.tabela_ingredientes.tag_configure(
+            "nao_associado",
+            foreground="#9a4a2d",
+        )
+        self.tabela_ingredientes.pack(fill="both", expand=True)
+        self.tabela_ingredientes.bind(
+            "<<TreeviewSelect>>",
+            self.selecionar_ingrediente_receita,
+        )
+
+        quadro_associar = ttk.Frame(quadro_ingredientes)
+        quadro_associar.pack(
+            fill="x",
+            pady=(0, 8),
+            before=self.tabela_ingredientes,
+        )
+        ttk.Label(quadro_associar, text="Produto correspondente:").pack(
+            side="left"
+        )
+        self.combo_produto_associacao = ttk.Combobox(
+            quadro_associar,
+            state="readonly",
+            width=25,
+        )
+        self.combo_produto_associacao.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=8,
+        )
+        self._botao(
+            quadro_associar,
+            "Associar",
+            self.guardar_associacao_ingrediente,
+            True,
+        ).pack(side="right")
+
     def atualizar_tudo(self):
         self.atualizar_familias()
         self.atualizar_produtos()
         self.atualizar_compras()
+        self.atualizar_receitas()
+
+    def atualizar_receitas(self):
+        self.tabela_receitas.delete(*self.tabela_receitas.get_children())
+        filtro = self.entry_pesquisa_receita.get().strip()
+        try:
+            receitas = listar_receitas(filtro)
+            for dados in receitas:
+                (
+                    id_receita,
+                    nome,
+                    categoria,
+                    preparacao,
+                    cozedura,
+                    serve,
+                    total,
+                    associados,
+                ) = dados
+                associados = associados or 0
+                self.tabela_receitas.insert(
+                    "",
+                    "end",
+                    values=(
+                        id_receita,
+                        nome,
+                        categoria,
+                        preparacao,
+                        cozedura,
+                        serve,
+                        total,
+                        associados,
+                    ),
+                )
+            texto = f"{len(receitas)} receitas"
+            if filtro:
+                texto += f" encontradas para ‘{filtro}’"
+            self.label_estado_receitas.configure(text=texto)
+        except Exception as erro:
+            self._erro(erro)
+
+    def limpar_pesquisa_receita(self):
+        self.entry_pesquisa_receita.delete(0, tk.END)
+        self.atualizar_receitas()
+
+    def selecionar_receita(self, _evento=None):
+        selecao = self.tabela_receitas.selection()
+        if not selecao:
+            return
+        valores = self.tabela_receitas.item(selecao[0], "values")
+        self.receita_id = int(valores[0])
+        try:
+            receita = obter_receita(self.receita_id)
+            ingredientes = listar_ingredientes_receita(self.receita_id)
+            if receita is None:
+                return
+            self.label_receita.configure(
+                text=f"{receita[1]} — {receita[2] or 'Sem categoria'}"
+            )
+            instrucoes = receita[6] or "Sem instruções registadas."
+            if receita[7]:
+                instrucoes += f"\n\nNotas:\n{receita[7]}"
+            self.texto_instrucoes.configure(state="normal")
+            self.texto_instrucoes.delete("1.0", tk.END)
+            self.texto_instrucoes.insert("1.0", instrucoes)
+            self.texto_instrucoes.configure(state="disabled")
+
+            self.tabela_ingredientes.delete(
+                *self.tabela_ingredientes.get_children()
+            )
+            for (
+                id_ingrediente,
+                nome,
+                quantidade,
+                unidade,
+                produto_id,
+                _produto,
+            ) in ingredientes:
+                associado = produto_id is not None
+                self.tabela_ingredientes.insert(
+                    "",
+                    "end",
+                    iid=str(id_ingrediente),
+                    values=(
+                        nome,
+                        quantidade,
+                        unidade,
+                        "Reconhecido" if associado else "Por associar",
+                    ),
+                    tags=("associado" if associado else "nao_associado",),
+                )
+            if not ingredientes:
+                self.tabela_ingredientes.insert(
+                    "",
+                    "end",
+                    values=(
+                        "Sem ingredientes estruturados",
+                        "",
+                        "",
+                        "",
+                    ),
+                )
+        except Exception as erro:
+            self._erro(erro)
+
+    def selecionar_ingrediente_receita(self, _evento=None):
+        selecao = self.tabela_ingredientes.selection()
+        if not selecao or not selecao[0].isdigit():
+            self.ingrediente_receita_id = None
+            return
+        self.ingrediente_receita_id = int(selecao[0])
+        try:
+            self.produtos_associacao = listar_produtos()
+            nomes = [produto[1] for produto in self.produtos_associacao]
+            self.combo_produto_associacao["values"] = nomes
+            self.combo_produto_associacao.set("")
+        except Exception as erro:
+            self._erro(erro)
+
+    def guardar_associacao_ingrediente(self):
+        if self.ingrediente_receita_id is None:
+            messagebox.showwarning(
+                "Associação",
+                "Selecione primeiro um ingrediente da receita.",
+            )
+            return
+        indice = self.combo_produto_associacao.current()
+        if indice < 0:
+            messagebox.showwarning(
+                "Associação",
+                "Escolha o produto correspondente na despensa.",
+            )
+            return
+        try:
+            id_produto = self.produtos_associacao[indice][0]
+            nome_ingrediente = associar_ingrediente(
+                self.ingrediente_receita_id,
+                id_produto,
+            )
+            nome_produto = self.produtos_associacao[indice][1]
+            self.selecionar_receita()
+            self.atualizar_receitas()
+            messagebox.showinfo(
+                "Associação guardada",
+                f"‘{nome_ingrediente}’ ficou associado a ‘{nome_produto}’.",
+            )
+        except Exception as erro:
+            self._erro(erro)
+
+    def reimportar_receitas(self):
+        if not messagebox.askyesno(
+            "Reimportar receitas",
+            "Substituir as receitas atuais pelos dados dos dois CSV?",
+        ):
+            return
+        try:
+            resultado = importar_receitas(
+                FICHEIRO_RECEITAS,
+                FICHEIRO_INGREDIENTES,
+            )
+            self.receita_id = None
+            self.atualizar_receitas()
+            self.tabela_ingredientes.delete(
+                *self.tabela_ingredientes.get_children()
+            )
+            self.label_receita.configure(text="Selecione uma receita")
+            self.texto_instrucoes.configure(state="normal")
+            self.texto_instrucoes.delete("1.0", tk.END)
+            self.texto_instrucoes.configure(state="disabled")
+            messagebox.showinfo(
+                "Importação concluída",
+                (
+                    f"Receitas: {resultado['receitas']}\n"
+                    f"Ingredientes: {resultado['ingredientes']}\n"
+                    f"Associados à despensa: {resultado['associados']}"
+                ),
+            )
+        except Exception as erro:
+            self._erro(erro)
 
     def atualizar_produtos(self):
         self.tabela_produtos.delete(*self.tabela_produtos.get_children())
@@ -630,6 +1100,13 @@ def main():
     janela = tk.Tk()
     try:
         testar_ligacao()
+        preparar_tabelas_receitas()
+        if (
+            contar_receitas() == 0
+            and FICHEIRO_RECEITAS.exists()
+            and FICHEIRO_INGREDIENTES.exists()
+        ):
+            importar_receitas(FICHEIRO_RECEITAS, FICHEIRO_INGREDIENTES)
     except Exception as erro:
         messagebox.showerror(
             "Base de dados",
