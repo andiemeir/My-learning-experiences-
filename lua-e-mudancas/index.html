@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lua &amp; Mudanças — Diário astrológico</title>
+  <meta name="description" content="Consulta ciclos lunares, trânsitos, relações e regista mudanças. Os dados ficam guardados apenas no teu navegador.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">☾</span>
+      <div><strong>Lua & Mudanças</strong><small>O teu diário astrológico privado</small></div>
+    </div>
+    <div class="privacy">● Privado · guardado neste computador</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p id="consultYear" class="eyebrow">CONSULTA PESSOAL</p>
+        <h1>Relaciona a Lua com<br>o que muda na tua vida.</h1>
+        <p class="intro">Escolhe uma data, consulta o movimento lunar sobre o teu mapa e regista acontecimentos para descobrires padrões com o tempo.</p>
+      </div>
+      <div id="profileCard" class="profile-card">
+        <span>MAPA BASE</span>
+        <strong id="profileName">Cria o teu perfil</strong>
+        <p id="profileBirth">Os teus dados ficam neste navegador</p>
+        <div id="profileBigThree"><b>☉ —</b><b>☽ —</b><b>AC —</b></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Secções">
+      <button class="tab active" data-tab="consulta">Consulta</button>
+      <button class="tab" data-tab="pessoas">Pessoas</button>
+      <button class="tab" data-tab="compatibilidades">Compatibilidades</button>
+      <button class="tab" data-tab="diario">Diário</button>
+      <button class="tab" data-tab="padroes">Padrões</button>
+      <button class="tab" data-tab="dados">Os meus dados</button>
+    </nav>
+
+    <section id="consulta" class="tab-panel active">
+      <div class="date-strip">
+        <div><label for="selectedDate">Data a consultar</label><input id="selectedDate" type="date"></div>
+        <button id="todayBtn" class="secondary">Hoje</button>
+        <button id="registerFromDate" class="primary">+ Registar mudança</button>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="moon-card">
+          <div id="moonGlyph" class="moon-glyph">◐</div>
+          <div>
+            <p id="displayDate" class="eyebrow"></p>
+            <h2 id="phaseName"></h2>
+            <p id="moonPosition" class="moon-position"></p>
+            <div class="meter"><span id="illuminationBar"></span></div>
+            <small id="illuminationText"></small>
+          </div>
+        </article>
+
+        <article class="card house-card">
+          <p class="eyebrow">ÁREA ATIVADA</p>
+          <h3 id="houseTitle"></h3>
+          <p id="houseText"></p>
+        </article>
+
+        <article class="card reading-card">
+          <div class="reading-head">
+            <div><p class="eyebrow">LEITURA EXPLICADA</p><h3>O que esta Lua pode simbolizar</h3></div>
+            <label>Tema a interpretar<select id="readingTopic"><option>Geral</option><option>Carreira</option><option>Negócios</option><option>Amizades</option><option>Amor</option><option>Família</option><option>Saúde e bem-estar</option></select></label>
+          </div>
+          <div class="reading-grid">
+            <section><span class="reading-number">01</span><h4 id="phaseReadingTitle"></h4><p id="phaseReadingText"></p></section>
+            <section><span class="reading-number">02</span><h4 id="signReadingTitle"></h4><p id="signReadingText"></p></section>
+            <section><span class="reading-number">03</span><h4 id="topicReadingTitle"></h4><p id="topicReadingText"></p></section>
+          </div>
+          <div class="reflection"><strong>Para observares neste dia</strong><p id="reflectionPrompt"></p></div>
+          <small class="symbolic-note">Leitura simbólica para reflexão pessoal. Não afirma que a Lua cause os acontecimentos.</small>
+        </article>
+
+        <article class="card aspects-card">
+          <div class="card-title"><div><p class="eyebrow">CONTACTOS AO MAPA NATAL</p><h3>Movimentos da Lua</h3></div><span class="orb">orbe ≤ 3°</span></div>
+          <div id="aspectsList" class="aspects-list"></div>
+        </article>
+
+        <article class="card calendar-card">
+          <div class="calendar-head">
+            <button id="prevMonth" aria-label="Mês anterior">‹</button><h3 id="monthTitle"></h3><button id="nextMonth" aria-label="Mês seguinte">›</button>
+          </div>
+          <div class="weekdays"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <div class="calendar-key"><span><i class="event-dot"></i> registo</span><span>clica num dia para consultar</span></div>
+        </article>
+
+        <article class="card medium-card">
+          <div class="card-title"><div><p class="eyebrow">TEMA DE FUNDO</p><h3>Trânsitos de médio prazo</h3><p>Movimentos que podem permanecer ativos durante semanas ou meses.</p></div><span class="orb">Marte a Plutão</span></div>
+          <div id="mediumTransits" class="medium-list"></div>
+          <small class="symbolic-note">As datas indicam a passagem contínua dentro do orbe usado. Retrogradações podem criar mais do que uma passagem.</small>
+        </article>
+      </div>
+    </section>
+
+    <section id="pessoas" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">BIBLIOTECA PESSOAL</p><h2>Pessoas</h2><p>Mapas guardados apenas neste computador.</p></div><button id="newPersonBtn" class="primary">+ Adicionar pessoa</button></div>
+      <div id="peopleList" class="people-grid"></div>
+      <p class="footnote">Nos perfis que adicionares, o programa calcula posições planetárias para compatibilidade. Casas e ângulos só são apresentados quando estiverem confirmados por um mapa completo.</p>
+    </section>
+
+    <section id="compatibilidades" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">SINASTRIA</p><h2>Compatibilidades</h2><p>Facilidades, tensões e caminhos de crescimento entre dois mapas.</p></div></div>
+      <div class="pair-picker">
+        <label>Primeira pessoa<select id="personA"></select></label><span>↔</span><label>Segunda pessoa<select id="personB"></select></label>
+      </div>
+      <div id="compatibilitySummary"></div>
+      <div id="compatibilityDimensions" class="compatibility-grid"></div>
+      <p class="footnote">Compatibilidade astrológica não determina o sucesso de uma relação. A leitura descreve dinâmicas simbólicas que podem ser vividas de formas diferentes.</p>
+    </section>
+
+    <section id="diario" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">MEMÓRIA PESSOAL</p><h2>Diário de mudanças</h2><p>Os dados lunares ficam associados automaticamente a cada registo.</p></div><button id="newEntryBtn" class="primary">+ Novo registo</button></div>
+      <div class="filters"><input id="searchEntries" type="search" placeholder="Pesquisar nos registos…"><select id="filterCategory"><option value="">Todos os temas</option><option>Carreira</option><option>Negócios</option><option>Amizades</option><option>Amor</option><option>Família</option><option>Saúde e bem-estar</option><option>Outro</option></select></div>
+      <div id="entriesList" class="entries-list"></div>
+    </section>
+
+    <section id="padroes" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">LEITURA AO LONGO DO TEMPO</p><h2>Padrões observados</h2><p>Resumo factual dos teus registos — não confunde coincidência com causa.</p></div></div>
+      <div id="patternsContent"></div>
+    </section>
+
+    <section id="dados" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">CONFIGURAÇÃO</p><h2>Os meus dados</h2></div></div>
+      <div class="data-grid">
+        <article class="card"><h3>Perfil principal</h3><div id="profileDetails"><p>Cria o teu perfil para começar.</p></div><button id="editProfileBtn" class="secondary">Criar ou editar perfil</button></article>
+        <article class="card"><h3>Configuração</h3><dl><dt>Zodíaco</dt><dd>Tropical</dd><dt>Efemérides</dt><dd>Astronomy Engine</dd><dt>Privacidade</dt><dd>Dados locais</dd><dt>Período</dt><dd>Qualquer data</dd></dl></article>
+        <article class="card backup"><h3>Cópia de segurança</h3><p>Exporta regularmente os perfis e o diário. O ficheiro pode ser importado neste ou noutro computador.</p><div><button id="exportBtn" class="secondary">Exportar tudo</button><label class="secondary file-label">Importar cópia<input id="importInput" type="file" accept="application/json"></label></div></article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="entryDialog">
+    <form id="entryForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">DIÁRIO</p><h2 id="dialogTitle">Registar uma mudança</h2></div><button type="button" id="closeDialog" class="icon-btn">×</button></div>
+      <input id="entryId" type="hidden">
+      <div class="form-grid">
+        <label>Data<input id="entryDate" type="date" required></label>
+        <label>Tema<select id="entryCategory" required><option value="">Escolher…</option><option>Carreira</option><option>Negócios</option><option>Amizades</option><option>Amor</option><option>Família</option><option>Saúde e bem-estar</option><option>Outro</option></select></label>
+      </div>
+      <label>Título<input id="entryTitle" type="text" maxlength="90" placeholder="O que mudou ou aconteceu?" required></label>
+      <div class="form-grid">
+        <label>Impacto<select id="entryIntensity"><option value="1">1 · ligeiro</option><option value="2">2 · moderado</option><option value="3" selected>3 · importante</option><option value="4">4 · forte</option><option value="5">5 · decisivo</option></select></label>
+        <label>Tom emocional<select id="entryMood"><option>Positivo</option><option>Neutro</option><option>Desafiante</option><option>Misto</option></select></label>
+      </div>
+      <label>Notas<textarea id="entryNotes" rows="5" placeholder="Contexto, pessoas envolvidas, decisão tomada, como te sentiste…"></textarea></label>
+      <div id="entryMoonPreview" class="moon-preview"></div>
+      <div class="dialog-actions"><button type="button" id="cancelDialog" class="secondary">Cancelar</button><button type="submit" class="primary">Guardar registo</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="profileDialog">
+    <form id="profileForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">PRIMEIRO PASSO</p><h2>O teu perfil principal</h2></div><button type="button" id="closeProfileDialog" class="icon-btn">×</button></div>
+      <p class="footnote">A aplicação calcula posições planetárias no teu dispositivo. A cidade fica registada como referência; para casas e Ascendente será necessário acrescentar coordenadas numa versão futura.</p>
+      <div class="form-grid"><label>Nome ou pseudónimo<input id="profileInputName" required maxlength="70"></label><label>Data de nascimento<input id="profileInputBirthDate" type="date" required></label></div>
+      <div class="form-grid"><label>Hora de nascimento<input id="profileInputBirthTime" type="time"></label><label>Diferença UTC no nascimento<input id="profileInputUtcOffset" type="number" step="0.5" min="-12" max="14" value="0"><small>Portugal: normalmente 0 no inverno e +1 no verão.</small></label></div>
+      <div class="form-grid"><label>Cidade<input id="profileInputCity" required></label><label>País<input id="profileInputCountry" required></label></div>
+      <label>Confiança da hora<select id="profileInputConfidence"><option>Exata — documentos oficiais</option><option>Informada por familiares</option><option>Aproximada</option><option>Desconhecida</option></select></label>
+      <div class="dialog-actions"><button type="button" id="cancelProfileDialog" class="secondary">Cancelar</button><button type="submit" class="primary">Guardar e começar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="personDialog">
+    <form id="personForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">PESSOAS</p><h2>Adicionar pessoa</h2></div><button type="button" id="closePersonDialog" class="icon-btn">×</button></div>
+      <div class="form-grid"><label>Nome ou pseudónimo<input id="personName" required maxlength="70"></label><label>Relação contigo<select id="personRelation"><option>Amizade</option><option>Família</option><option>Amor</option><option>Trabalho</option><option>Outra</option></select></label></div>
+      <div class="form-grid"><label>Data de nascimento<input id="personBirthDate" type="date" required></label><label>Hora de nascimento<input id="personBirthTime" type="time"></label></div>
+      <div class="form-grid"><label>Confiança da hora<select id="personTimeConfidence"><option>Exata — documentos oficiais</option><option>Informada por familiares</option><option>Aproximada</option><option>Desconhecida</option></select></label><label>Diferença UTC no nascimento<input id="personUtcOffset" type="number" step="0.5" min="-12" max="14" value="0"><small>Portugal: normalmente 0 no inverno e +1 no verão.</small></label></div>
+      <div class="form-grid"><label>Cidade<input id="personCity" required></label><label>País<input id="personCountry" required></label></div>
+      <label>Notas<textarea id="personNotes" rows="3"></textarea></label>
+      <div class="dialog-actions"><button type="button" id="cancelPersonDialog" class="secondary">Cancelar</button><button type="submit" class="primary">Guardar pessoa</button></div>
+    </form>
+  </dialog>
+
+  <script src="astronomy.browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
