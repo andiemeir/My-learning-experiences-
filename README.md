@@ -1,5 +1,9 @@
 # Despensa e Stock de Alimentos
 
+## Outros projetos
+
+- [Lua & Mudanças](lua-e-mudancas/) — diário astrológico privado em HTML, CSS e JavaScript; os dados de cada utilizador ficam apenas no respetivo navegador.
+
 Aplicação didática em Python com interface Tkinter e base de dados MySQL.
 
 ## Funcionalidades
