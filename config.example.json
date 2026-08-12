@@ -1,6 +1,0 @@
-{
-  "host": "localhost",
-  "user": "UTILIZADOR_MYSQL",
-  "password": "PALAVRA_PASSE_MYSQL",
-  "database": "despensa"
-}
